@@ -10,7 +10,14 @@ export const cloudProps = {
       justifyContent: "center",
       alignItems: "center",
       width: "100%",
-      paddingTop: 40,
+      paddingTop: 0,
+    },
+  },
+  canvasProps: {
+    style: {
+      width: "100%",
+      maxWidth: "min(520px, 62vh)",
+      height: "auto",
     },
   },
   options: {
@@ -30,10 +37,10 @@ export const cloudProps = {
   },
 };
 
-export const renderCustomIcon = (icon, theme, imageArray) => {
-  const bgHex = theme === "light" ? "#f3f2ef" : "#080510";
-  const fallbackHex = theme === "light" ? "#6e6e73" : "#ffffff";
-  const minContrastRatio = theme === "dark" ? 2 : 1.2;
+export const renderCustomIcon = (icon, theme) => {
+  const bgHex = theme === "dark" ? "#080510" : "#FAFAF5";
+  const fallbackHex = theme === "dark" ? "#ffffff" : "#16231C";
+  const minContrastRatio = 2;
 
   return renderSimpleIcon({
     icon,
@@ -70,7 +77,7 @@ export default function IconCloud({
     if (!data) return null;
 
     return Object.values(data.simpleIcons).map((icon) =>
-      renderCustomIcon(icon, theme || "dark")
+      renderCustomIcon(icon, theme || "light")
     );
   }, [data, theme]);
 

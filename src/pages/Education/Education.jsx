@@ -1,18 +1,17 @@
-import React, { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
-  Award,
   Calendar,
   BookOpen,
-  GraduationCap,
   Trophy,
   ShieldCheck,
   Medal,
   ExternalLink,
 } from "lucide-react";
-import { motion } from "framer-motion";
+import { gsap, prefersReducedMotion, revealOnScroll } from "@/lib/gsap";
 
 const EducationSection = () => {
   const [hoveredIndex, setHoveredIndex] = useState(null);
+  const sectionRef = useRef(null);
 
   const educationData = [
     {
@@ -55,23 +54,20 @@ const EducationSection = () => {
       title: "Oracle Cloud Infrastructure 2025 Certified AI Foundations Associate",
       issuer: "Oracle University",
       badge: "Oracle Certified AI",
-      color: "from-red-500/20 to-pink-500/20",
-      borderColor: "border-red-500/30",
+      accentBorder: "border-l-primary",
     },
     {
       title: "AWS Cloud Practitioner Essentials",
       issuer: "Amazon",
       badge: "AWS Certified",
-      color: "from-amber-500/20 to-orange-500/20",
-      borderColor: "border-orange-500/30",
+      accentBorder: "border-l-gold",
     },
     {
       title: "Full Stack Development Training",
       issuer: "FirstBit Solutions, Pune",
       period: "July 2025 – Feb 2026",
       badge: "Full Stack MERN",
-      color: "from-cyan-500/20 to-blue-500/20",
-      borderColor: "border-cyan-500/30",
+      accentBorder: "border-l-primary",
     },
   ];
 
@@ -91,69 +87,99 @@ const EducationSection = () => {
     },
   ];
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.15,
-      },
-    },
-  };
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
 
-  const cardVariants = {
-    hidden: { y: 30, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-      transition: {
-        duration: 0.5,
-        ease: "easeOut",
-      },
-    },
-  };
+    const cleanups = [
+      revealOnScroll({
+        scope: sectionRef,
+        targets: ".edu-header",
+        trigger: ".edu-header",
+        from: { y: 22, opacity: 0 },
+        duration: 0.6,
+      }),
+      revealOnScroll({
+        scope: sectionRef,
+        targets: ".edu-card",
+        trigger: ".edu-grid",
+        from: { y: 26, opacity: 0 },
+        duration: 0.55,
+        stagger: 0.08,
+      }),
+      revealOnScroll({
+        scope: sectionRef,
+        targets: ".cert-card",
+        trigger: ".cert-grid",
+        from: { y: 22, opacity: 0 },
+        duration: 0.55,
+        stagger: 0.08,
+        onEnter: () => {
+          gsap.fromTo(
+            gsap.utils.toArray(".cert-sheen", sectionRef.current),
+            { xPercent: -130, opacity: 0.85 },
+            {
+              xPercent: 260,
+              opacity: 0,
+              duration: 0.9,
+              stagger: 0.14,
+              ease: "power2.inOut",
+            }
+          );
+        },
+      }),
+      revealOnScroll({
+        scope: sectionRef,
+        targets: ".achieve-card",
+        trigger: ".achieve-grid",
+        from: { y: 22, opacity: 0 },
+        duration: 0.55,
+        stagger: 0.1,
+      }),
+      revealOnScroll({
+        scope: sectionRef,
+        targets: ".achieve-icon",
+        trigger: ".achieve-grid",
+        from: { scale: 0.65, rotate: -14, opacity: 0 },
+        duration: 0.55,
+        stagger: 0.1,
+        ease: "back.out(1.6)",
+      }),
+    ];
+
+    return () => {
+      cleanups.forEach((fn) => fn());
+    };
+  }, []);
 
   return (
-    <section className="min-h-screen relative overflow-hidden py-32 bg-[#04081A]">
-      {/* Grid Background */}
-      <div className="absolute inset-0 z-0 pointer-events-none">
-        <div className="absolute inset-0 bg-grid-white/[0.04] bg-[length:50px_50px]" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#04081A] via-transparent to-[#04081A]" />
-      </div>
+    <section
+      ref={sectionRef}
+      className="min-h-screen relative overflow-hidden py-32 bg-background text-foreground"
+    >
+      {/* Subtle grid background */}
+      <div className="absolute inset-0 z-0 pointer-events-none bg-[linear-gradient(rgba(22,35,28,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(22,35,28,0.04)_1px,transparent_1px)] dark:bg-[linear-gradient(rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.04)_1px,transparent_1px)] bg-[size:48px_48px]" />
 
       <div className="max-w-6xl mx-auto px-4 relative z-10">
         {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
-          <span className="text-cyan-400 text-sm font-semibold tracking-wider uppercase">04. Education & Credentials</span>
-          <h2 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-teal-400 to-blue-500 bg-clip-text text-transparent mt-2 mb-4">
-            Education & Certifications
+        <div className="edu-header text-center mb-16">
+          <span className="text-primary text-sm font-semibold tracking-wider uppercase">04. Education &amp; Credentials</span>
+          <h2 className="text-4xl md:text-5xl font-bold text-foreground mt-2 mb-4">
+            Education &amp; Certifications
           </h2>
-          <p className="text-gray-300 max-w-2xl mx-auto text-base sm:text-lg">
+          <p className="text-muted-foreground max-w-2xl mx-auto text-base sm:text-lg">
             Academic degrees, verified professional certifications, and competitive achievements.
           </p>
-        </motion.div>
+        </div>
 
         {/* Education Grid */}
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-          className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-20"
-        >
+        <div className="edu-grid grid grid-cols-1 md:grid-cols-3 gap-6 mb-20">
           {educationData.map((edu, index) => (
-            <motion.div
+            <div
               key={index}
-              variants={cardVariants}
-              className={`relative border rounded-2xl p-6 sm:p-7 transition-all duration-300 bg-gray-900/60 backdrop-blur-sm flex flex-col justify-between ${
-                hoveredIndex === index
-                  ? "border-cyan-500 scale-[1.02] shadow-lg shadow-cyan-500/10"
-                  : "border-gray-800"
-              }`}
+              className={`edu-card relative border rounded-2xl p-6 sm:p-7 transition-[border-color,box-shadow] duration-300 bg-card shadow-sm flex flex-col justify-between ${hoveredIndex === index
+                ? "border-primary shadow-md"
+                : "border-border"
+                }`}
               onMouseEnter={() => setHoveredIndex(index)}
               onMouseLeave={() => setHoveredIndex(null)}
             >
@@ -161,15 +187,15 @@ const EducationSection = () => {
                 <div className="space-y-2">
                   <div className="flex items-center gap-3">
                     <span className="text-2xl">{edu.mascot}</span>
-                    <h3 className="text-lg font-bold text-white">
+                    <h3 className="text-lg font-bold text-foreground">
                       {edu.degree}
                     </h3>
                   </div>
-                  <p className="text-sm text-cyan-300 flex items-center gap-2 font-medium">
-                    <BookOpen className="w-4 h-4 text-cyan-400 shrink-0" />
+                  <p className="text-sm text-primary flex items-center gap-2 font-medium">
+                    <BookOpen className="w-4 h-4 text-primary shrink-0" />
                     {edu.school}
                   </p>
-                  <div className="flex items-center gap-2 text-xs text-gray-400">
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     <Calendar className="w-3.5 h-3.5" />
                     <span>{edu.year}</span>
                     <span>•</span>
@@ -181,61 +207,65 @@ const EducationSection = () => {
                   {edu.achievements.map((achievement, i) => (
                     <div
                       key={i}
-                      className="inline-flex px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-300 text-xs font-semibold"
+                      className="inline-flex px-3 py-1 rounded-full bg-primary/10 border border-primary/25 text-primary text-xs font-semibold"
                     >
                       {achievement}
                     </div>
                   ))}
                 </div>
 
-                <p className="text-gray-300 text-xs sm:text-sm leading-relaxed border-l-2 border-cyan-500/60 pl-3">
+                <p className="text-muted-foreground text-sm sm:text-base leading-relaxed border-l-2 border-primary pl-3">
                   {edu.description}
                 </p>
               </div>
 
-              <div className="flex flex-wrap gap-1.5 pt-4 mt-4 border-t border-gray-800">
+              <div className="flex flex-wrap gap-1.5 pt-4 mt-4 border-t border-border">
                 {edu.skills.map((skill, i) => (
                   <span
                     key={i}
-                    className="px-2 py-0.5 text-[11px] rounded bg-gray-800/80 text-gray-300 border border-gray-700/60"
+                    className="px-2.5 py-0.5 text-xs rounded bg-secondary text-foreground border border-border"
                   >
                     {skill}
                   </span>
                 ))}
               </div>
-            </motion.div>
+            </div>
           ))}
-        </motion.div>
+        </div>
 
         {/* Certifications Section */}
         <div className="mt-16">
           <div className="text-center mb-10">
-            <span className="text-cyan-400 text-sm font-semibold tracking-wider uppercase">Certifications</span>
-            <h3 className="text-3xl font-bold bg-gradient-to-r from-teal-400 to-purple-400 bg-clip-text text-transparent mt-2 mb-2">
+            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Certifications</span>
+            <h3 className="text-3xl font-bold text-foreground mt-2 mb-2">
               Verified Certifications
             </h3>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
+          <div className="cert-grid grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
             {certifications.map((cert, i) => (
               <div
                 key={i}
-                className={`p-6 rounded-2xl bg-gradient-to-br ${cert.color} bg-gray-900/90 border ${cert.borderColor} backdrop-blur-md flex flex-col justify-between`}
+                className={`cert-card relative overflow-hidden p-6 rounded-2xl bg-card border border-border border-l-4 ${cert.accentBorder} shadow-sm hover:shadow-md transition-shadow duration-300 flex flex-col justify-between`}
               >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1.5 text-xs uppercase tracking-wider font-bold text-emerald-400">
-                      <ShieldCheck className="w-4 h-4" />
-                      <span>Certified</span>
+                <div
+                  aria-hidden="true"
+                  className="cert-sheen opacity-0 pointer-events-none absolute inset-y-0 left-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-primary/15 to-transparent"
+                />
+                <div className="relative space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 text-xs uppercase tracking-wider font-bold text-primary">
+                      <ShieldCheck className="w-4 h-4 text-primary" />
+                      <span>CERTIFIED</span>
                     </div>
-                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-white/10 text-white">
+                    <span className="px-2.5 py-0.5 rounded-full text-xs font-mono bg-secondary text-foreground border border-border">
                       {cert.badge}
                     </span>
                   </div>
-                  <h4 className="text-base font-bold text-white leading-snug">
+                  <h4 className="text-lg font-bold text-foreground leading-snug">
                     {cert.title}
                   </h4>
-                  <p className="text-xs sm:text-sm text-gray-300 font-medium">
+                  <p className="text-sm text-muted-foreground font-medium">
                     {cert.issuer} {cert.period ? `(${cert.period})` : ""}
                   </p>
                 </div>
@@ -245,33 +275,33 @@ const EducationSection = () => {
 
           {/* Achievements Section */}
           <div className="text-center mb-8">
-            <span className="text-cyan-400 text-sm font-semibold tracking-wider uppercase">Honors</span>
-            <h3 className="text-3xl font-bold bg-gradient-to-r from-teal-400 to-purple-400 bg-clip-text text-transparent mt-2 mb-2">
+            <span className="text-gold-foreground text-sm font-semibold tracking-wider uppercase">Honors</span>
+            <h3 className="text-3xl font-bold text-foreground mt-2 mb-2">
               Achievements
             </h3>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+          <div className="achieve-grid grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
             {achievements.map((item, i) => {
               const Icon = item.icon;
               return (
                 <div
                   key={i}
-                  className="p-6 rounded-2xl bg-gray-900/70 border border-gray-800 hover:border-cyan-500/40 transition-all flex flex-col justify-between"
+                  className="achieve-card p-6 rounded-2xl bg-card border border-border hover:border-gold/60 shadow-sm hover:shadow-md transition-[border-color,box-shadow] duration-300 flex flex-col justify-between"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <div className="p-2.5 rounded-xl bg-cyan-500/10 text-cyan-400">
+                      <div className="achieve-icon p-2.5 rounded-xl bg-gold/15 border border-gold/40 text-gold-foreground">
                         <Icon className="w-5 h-5" />
                       </div>
-                      <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-gray-800 text-gray-300 border border-gray-700">
+                      <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-gold/15 text-gold-foreground border border-gold/40">
                         {item.badge}
                       </span>
                     </div>
-                    <h5 className="text-base font-bold text-white">
+                    <h5 className="text-lg font-bold text-foreground">
                       {item.title}
                     </h5>
-                    <p className="text-sm text-gray-300 leading-relaxed">
+                    <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
                       {item.description}
                     </p>
                   </div>
@@ -280,7 +310,7 @@ const EducationSection = () => {
                       href={item.link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-4 text-xs text-cyan-400 hover:text-cyan-300 font-medium inline-flex items-center gap-1.5"
+                      className="mt-4 text-sm text-primary hover:underline font-semibold inline-flex items-center gap-1.5"
                     >
                       <span>View LeetCode Profile</span>
                       <ExternalLink className="w-3.5 h-3.5" />
