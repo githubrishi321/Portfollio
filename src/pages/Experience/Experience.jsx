@@ -1,5 +1,6 @@
-import React from "react";
-import { Code2, Server, Radio, CheckCircle2 } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { Server, Radio, CheckCircle2 } from "lucide-react";
+import { prefersReducedMotion, revealOnScroll } from "@/lib/gsap";
 
 const ExperienceCard = ({
   title,
@@ -10,48 +11,39 @@ const ExperienceCard = ({
   technologies,
   icon: Icon,
 }) => (
-  <div className="group relative overflow-hidden transform hover:-translate-y-2 transition-all duration-300">
-    {/* Glass morphism effect */}
-    <div className="absolute inset-0 backdrop-blur-lg bg-white/5 rounded-2xl" />
-
-    {/* Animated gradient border */}
-    <div className="absolute -inset-[2px] bg-gradient-to-r from-cyan-500 via-blue-500 to-purple-500 rounded-2xl opacity-0 group-hover:opacity-100 animate-gradient-xy transition-all duration-500" />
-
-    <div className="relative bg-gray-900/95 rounded-2xl p-6 sm:p-8 h-full border border-gray-800/60 shadow-xl backdrop-blur-xl flex flex-col justify-between">
+  <div className="exp-card h-full">
+    <div className="group relative overflow-hidden transform hover:-translate-y-1.5 transition-all duration-300 bg-card rounded-2xl p-6 sm:p-8 h-full border border-border hover:border-primary/50 shadow-sm hover:shadow-md flex flex-col justify-between">
       <div>
-        {/* Floating icon with pulse effect */}
+        {/* Icon + Period badge */}
         <div className="flex items-center justify-between mb-6">
-          <div className="relative">
-            <div className="absolute -inset-3 bg-gradient-to-r from-cyan-500 to-blue-500 opacity-20 rounded-full blur-lg group-hover:opacity-60 animate-pulse transition-all duration-500" />
-            <div className="p-3 bg-gray-800/80 rounded-xl border border-cyan-500/20 relative z-10">
-              <Icon className="w-8 h-8 text-cyan-400 transform group-hover:rotate-6 transition-transform duration-300" />
-            </div>
+          <div className="p-3 bg-primary/10 rounded-xl border border-primary/20">
+            <Icon className="w-7 h-7 text-primary transform group-hover:rotate-6 transition-transform duration-300" />
           </div>
-          <span className="text-xs sm:text-sm font-mono bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 px-3 py-1 rounded-full">
+          <span className="text-xs sm:text-sm font-mono bg-primary/10 border border-primary/25 text-primary px-3 py-1 rounded-full font-medium">
             {period}
           </span>
         </div>
 
         {/* Content */}
         <div className="space-y-2">
-          <h3 className="text-2xl font-bold bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">
+          <h3 className="text-2xl font-bold text-foreground">
             {title}
           </h3>
-          <div className="flex flex-wrap items-center gap-2 text-sm text-gray-300">
-            <span className="font-semibold text-white">{company}</span>
+          <div className="flex flex-wrap items-center gap-2 text-sm sm:text-base text-muted-foreground">
+            <span className="font-semibold text-primary">{company}</span>
             {location && (
               <>
-                <span className="text-gray-500">•</span>
-                <span className="text-gray-400">{location}</span>
+                <span className="text-border">•</span>
+                <span>{location}</span>
               </>
             )}
           </div>
 
-          {/* Bullet points from Resume */}
-          <ul className="space-y-2.5 mt-4 text-gray-300 text-sm leading-relaxed">
+          {/* Bullet points */}
+          <ul className="space-y-2.5 mt-4 text-muted-foreground text-sm sm:text-base leading-relaxed">
             {points.map((pt, i) => (
               <li key={i} className="flex items-start gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-cyan-400 mt-1 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-primary mt-1 shrink-0" />
                 <span>{pt}</span>
               </li>
             ))}
@@ -60,11 +52,11 @@ const ExperienceCard = ({
       </div>
 
       {/* Tech stack badges */}
-      <div className="mt-6 pt-4 border-t border-gray-800 flex flex-wrap gap-1.5">
+      <div className="mt-6 pt-4 border-t border-border flex flex-wrap gap-1.5">
         {technologies.map((tech, i) => (
           <span
             key={i}
-            className="text-[11px] font-medium px-2.5 py-1 rounded-md bg-blue-500/10 border border-blue-500/20 text-blue-300"
+            className="text-xs font-medium px-2.5 py-1 rounded-md bg-secondary border border-border text-foreground"
           >
             {tech}
           </span>
@@ -73,14 +65,50 @@ const ExperienceCard = ({
 
       {/* Decorative corner accents */}
       <div className="absolute top-4 right-4 w-12 h-12 pointer-events-none">
-        <div className="absolute top-0 right-0 w-4 h-[2px] bg-cyan-500/40" />
-        <div className="absolute top-0 right-0 w-[2px] h-4 bg-cyan-500/40" />
+        <div className="absolute top-0 right-0 w-4 h-[2px] bg-primary/35" />
+        <div className="absolute top-0 right-0 w-[2px] h-4 bg-primary/35" />
       </div>
     </div>
   </div>
 );
 
 const ExperienceSection = () => {
+  const sectionRef = useRef(null);
+
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+
+    const cleanups = [
+      revealOnScroll({
+        scope: sectionRef,
+        targets: ".exp-header",
+        trigger: sectionRef.current,
+        from: { y: 22, opacity: 0 },
+        duration: 0.65,
+      }),
+      revealOnScroll({
+        scope: sectionRef,
+        targets: ".exp-connector",
+        trigger: ".exp-grid",
+        from: { scaleX: 0 },
+        transformOrigin: "left center",
+        duration: 0.7,
+      }),
+      revealOnScroll({
+        scope: sectionRef,
+        targets: ".exp-card",
+        trigger: ".exp-grid",
+        from: { y: 24, opacity: 0 },
+        duration: 0.6,
+        stagger: 0.12,
+      }),
+    ];
+
+    return () => {
+      cleanups.forEach((fn) => fn());
+    };
+  }, []);
+
   const experiences = [
     {
       icon: Radio,
@@ -133,37 +161,39 @@ const ExperienceSection = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-b relative overflow-hidden pt-32 pb-20 bg-[#04081A]">
-      {/* Grid background */}
-      <div className="absolute inset-0 bg-[linear-gradient(rgba(50,50,70,0.15)_1px,transparent_1px),linear-gradient(90deg,rgba(50,50,70,0.15)_1px,transparent_1px)] bg-[size:40px_40px] [mask-image:radial-gradient(ellipse_80%_80%_at_50%_50%,#000_70%,transparent_100%)] pointer-events-none" />
+    <div ref={sectionRef} className="min-h-screen relative overflow-hidden pt-32 pb-20 bg-background text-foreground">
+      {/* Subtle grid background */}
+      <div className="absolute inset-0 bg-[linear-gradient(rgba(22,35,28,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(22,35,28,0.04)_1px,transparent_1px)] dark:bg-[linear-gradient(rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.04)_1px,transparent_1px)] bg-[size:40px_40px] [mask-image:radial-gradient(ellipse_80%_80%_at_50%_50%,#000_70%,transparent_100%)] pointer-events-none" />
 
       {/* Content container */}
       <div className="relative container mx-auto px-6 mt-4">
         {/* Section header */}
-        <div className="flex flex-col items-center space-y-4 mb-16 text-center">
-          <span className="text-cyan-400 text-sm font-semibold tracking-wider uppercase">03. Experience</span>
+        <div className="exp-header flex flex-col items-center space-y-4 mb-16 text-center">
+          <span className="text-primary text-sm font-semibold tracking-wider uppercase">03. Experience</span>
           <div className="relative">
-            <h2 className="text-4xl md:text-6xl font-black text-transparent bg-gradient-to-r from-teal-400 to-blue-500 bg-clip-text text-center">
+            <h2 className="text-4xl md:text-6xl font-bold text-foreground text-center">
               Work Experience
             </h2>
-            <div className="absolute inset-0 -z-10 bg-gradient-to-r from-cyan-500/20 to-purple-500/20 blur-3xl rounded-full" />
           </div>
-          <p className="text-base md:text-lg text-gray-400 font-medium tracking-wide max-w-2xl">
+          <p className="text-base md:text-lg text-muted-foreground font-normal tracking-wide max-w-2xl">
             Hands-on professional engineering experience in IoT device telemetry, microservices architecture, and full-stack software development.
           </p>
         </div>
 
-        {/* Experience grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
-          {experiences.map((exp, index) => (
-            <ExperienceCard key={index} {...exp} />
-          ))}
+        {/* Experience grid with emerald timeline accent connector on desktop */}
+        <div className="exp-grid relative max-w-5xl mx-auto">
+          <div className="exp-connector hidden md:block absolute top-14 left-1/4 right-1/4 h-[2px] bg-primary/30 pointer-events-none" />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 relative z-10">
+            {experiences.map((exp, index) => (
+              <ExperienceCard key={index} {...exp} />
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* Enhanced background glow */}
-      <div className="absolute top-20 left-20 w-96 h-96 bg-cyan-500/10 rounded-full filter blur-3xl animate-pulse pointer-events-none" />
-      <div className="absolute bottom-20 right-20 w-96 h-96 bg-purple-500/10 rounded-full filter blur-3xl animate-pulse delay-1000 pointer-events-none" />
+      {/* Subtle morning-light ambient tints */}
+      <div className="absolute top-20 left-20 w-80 h-80 bg-primary/5 rounded-full filter blur-3xl pointer-events-none" />
+      <div className="absolute bottom-20 right-20 w-80 h-80 bg-gold/10 rounded-full filter blur-3xl pointer-events-none" />
     </div>
   );
 };

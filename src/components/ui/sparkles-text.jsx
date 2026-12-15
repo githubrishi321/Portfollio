@@ -1,6 +1,6 @@
-"use client";;
+"use client";
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 
 import { cn } from "@/lib/utils";
 
@@ -12,8 +12,14 @@ const SparklesText = ({
   ...props
 }) => {
   const [sparkles, setSparkles] = useState([]);
+  const prefersReduced = useReducedMotion();
 
   useEffect(() => {
+    if (prefersReduced) {
+      setSparkles([]);
+      return;
+    }
+
     const generateStar = () => {
       const starX = `${Math.random() * 100}%`;
       const starY = `${Math.random() * 100}%`;
@@ -21,7 +27,7 @@ const SparklesText = ({
       const delay = Math.random() * 2;
       const scale = Math.random() * 1 + 0.3;
       const lifespan = Math.random() * 10 + 5;
-      const id = `${starX}-${starY}-${Date.now()}`;
+      const id = `${starX}-${starY}-${Math.random().toString(36).slice(2, 7)}`;
       return { id, x: starX, y: starY, color, delay, scale, lifespan };
     };
 
@@ -42,10 +48,10 @@ const SparklesText = ({
     };
 
     initializeStars();
-    const interval = setInterval(updateStars, 100);
+    const interval = setInterval(updateStars, 140);
 
     return () => clearInterval(interval);
-  }, [colors.first, colors.second]);
+  }, [colors.first, colors.second, sparklesCount, prefersReduced]);
 
   return (
     (<div
@@ -58,7 +64,7 @@ const SparklesText = ({
         }
       }>
       <span className="relative inline-block">
-        {sparkles.map((sparkle) => (
+        {!prefersReduced && sparkles.map((sparkle) => (
           <Sparkle key={sparkle.id} {...sparkle} />
         ))}
         <strong>{text}</strong>

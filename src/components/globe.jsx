@@ -3,7 +3,7 @@ import IconCloud from "./ui/icon-cloud";
 const slugs = [
   "typescript",
   "javascript",
-  "java",
+  "openjdk",
   "cplusplus",
   "python",
   "react",
@@ -13,26 +13,38 @@ const slugs = [
   "express",
   "nextdotjs",
   "prisma",
-  "amazonaws",
+  "amazonwebservices",
+  "amazons3",
   "postgresql",
   "mongodb",
   "mysql",
+  "supabase",
   "firebase",
+  "redis",
   "docker",
   "kubernetes",
   "git",
   "github",
-  "visualstudiocode",
   "postman",
   "tailwindcss",
   "bootstrap",
+  "ejs",
+  "axios",
   "rabbitmq",
+  "mqtt",
+  "socketdotio",
+  "cloudinary",
+  "zod",
+  "bluetooth",
+  "googlegemini",
+  "langchain",
+  "meta",
   "swagger",
 ];
 
 function IconCloudDemo() {
   return (
-    <div className="relative flex size-full max-w-lg items-center justify-center overflow-hidden rounded-lg px-10 pb-10 pt-4 bg-transparent">
+    <div className="relative flex w-full max-w-2xl items-center justify-center overflow-hidden rounded-lg px-4 py-0 bg-transparent">
       <IconCloud iconSlugs={slugs} />
     </div>
   );
